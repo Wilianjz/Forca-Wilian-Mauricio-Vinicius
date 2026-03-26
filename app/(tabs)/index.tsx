@@ -1,98 +1,134 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from "react";
+import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const palavras = ["abacaxi", "relogio", "computador"];
 
-export default function HomeScreen() {
+export default function App() {
+  const [palavra, setPalavra] = useState("");
+  const [letra, setLetra] = useState("");
+  const [letrasEscolhidas, setLetrasEscolhidas] = useState<string[]>([]);
+  const [letrasErradas, setLetrasErradas] = useState<string[]>([]);
+  const [letrasAcertadas, setLetrasAcertadas] = useState<string[]>([]);
+  const [erros, setErros] = useState(0);
+  const boneco = [
+    "",
+    "  O",
+    "  O\n  |",
+    "  O\n /|",
+    "  O\n /|\\",
+    "  O\n /|\\\n /",
+    "  O\n /|\\\n / \\",
+  ];
+  const maxErros = boneco.length - 1;
+
+  const palavraAtual = [...palavra]
+    .map((letra) => {
+      if (letrasAcertadas.includes(letra)) {
+        return letra;
+      } else {
+        return "_";
+      }
+    })
+    .join("");
+
+  useEffect(() => {
+    const p = palavras[Math.floor(Math.random() * palavras.length)];
+    setPalavra(p.toUpperCase());
+  }, []);
+
+  useEffect(() => {
+    if (palavraAtual === palavra) {
+      alert("Você venceu");
+    }
+  }, [palavraAtual]);
+
+  useEffect(() => {
+    if (erros >= maxErros) {
+      alert("Vc se fudeu! A palavra era:" + palavra);
+    }
+  }, [erros]);
+
+  function tentarLetra() {
+    const l = letra.toUpperCase();
+
+    if (!l) return;
+
+    if (letrasAcertadas.includes(l) || letrasErradas.includes(l)) {
+      alert("Você já tentou essa letra");
+      return;
+    }
+
+    if (palavra.includes(l)) {
+      [1, 2, 3];
+      setLetrasAcertadas([...letrasAcertadas, l]);
+    } else {
+      setLetrasErradas([...letrasErradas, l]);
+      setErros(erros + 1);
+    }
+
+    setLetra("");
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.titulo}>Forca</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <Text style={styles.palavra}>{}</Text>
+
+      <TextInput
+        value={letra}
+        onChangeText={setLetra}
+        maxLength={1}
+        style={styles.input}
+      />
+
+      <Button title="Tentar" onPress={tentarLetra} />
+      <Text>Palavra atual: {palavraAtual}</Text>
+      <Text>Letras acertadas: {letrasAcertadas.join(", ")}</Text>
+      <Text>Letras erradas: {letrasErradas.join(", ")}</Text>
+
+      <Text style={styles.erros}>Erros: {erros}</Text>
+
+      <Text style={{ fontFamily: "monospace", marginTop: 20 }}>
+        {boneco[erros]}
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "white",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  titulo: {
+    fontSize: 22,
+    marginBottom: 10,
+    color: "Black",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  palavra: {
+    color: "green",
+    fontSize: 28,
+    marginBottom: 15,
+  },
+  input: {
+    borderWidth: 1,
+    borderBlockColor: "balck",
+    width: 40,
+    height: 60,
+    textAlign: "center",
+    marginBottom: 10,
+    borderRadius: 10,
+  },
+  erros: {
+    marginTop: 10,
+    width: 120,
+  },
+
+  botao: {
+    width: 120,
+    marginTop: 10,
   },
 });
